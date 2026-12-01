@@ -1,5 +1,5 @@
 // assets/js/login.js
-const LOGIN_API_URL = "http://localhost:5678/api/users/login";
+import { loginAPI } from "./api.js";
 
 const loginForm = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -14,21 +14,18 @@ if (loginForm) {
         const password = passwordInput.value.trim();
 
         try {
-            const response = await fetch(LOGIN_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password })
-            });
+            const response = await loginAPI(email, password);
 
-            if (response.ok) {
-                const data = await response.json();
-                localStorage.setItem("token", data.token);
-                window.location.href = "./index.html";
-            } else {
-                errorMessage.style.display = "block";
+            if (!response.ok) {
+                throw new Error("Erreur de connexion");
             }
+
+            const data = await response.json();
+            localStorage.setItem("token", data.token);
+            window.location.href = "./index.html";
         } catch (error) {
             console.error("Erreur connexion:", error);
+            errorMessage.style.display = "block";
         }
     });
 }
