@@ -10,6 +10,7 @@ const portfolioSection = document.getElementById("portfolio");
 let allWorks = [];
 let categoriesList = [];
 
+// Initialisation de l'application
 async function init() {
     try {
         allWorks = await fetchWorks();
@@ -35,6 +36,7 @@ async function init() {
     }
 }
 
+// Suppression d'un projet
 async function handleDeleteWork(id) {
     const token = localStorage.getItem("token");
     const ok = await deleteWorkAPI(id, token);
@@ -48,6 +50,7 @@ async function handleDeleteWork(id) {
     }
 }
 
+// Ajout d'un projet
 async function handleAddWork(formData, token) {
     const newWork = await addWorkAPI(formData, token);
     if (newWork) {
