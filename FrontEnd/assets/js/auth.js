@@ -1,8 +1,11 @@
 // assets/js/auth.js
+
+// Vérifie si l'utilisateur est connecté
 export function isUserLoggedIn() {
     return localStorage.getItem("token") !== null;
 }
 
+// Configuration de la vue admin
 export function setupAdminView(portfolioSection, initModalCallback) {
     const navLinks = document.querySelectorAll("nav ul li a");
     navLinks.forEach(link => {
@@ -17,11 +20,13 @@ export function setupAdminView(portfolioSection, initModalCallback) {
         }
     });
 
+    // Barre noire en haut
     const topBar = document.createElement("div");
     topBar.classList.add("admin-bar");
     topBar.innerHTML = `<i class="fa-regular fa-pen-to-square"></i> Mode édition`;
     document.body.insertBefore(topBar, document.body.firstChild);
 
+    // Bouton modifier à côté du titre
     const portfolioTitle = portfolioSection.querySelector("h2");
     if (portfolioTitle) {
         const editBtnContainer = document.createElement("div");
