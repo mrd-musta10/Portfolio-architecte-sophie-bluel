@@ -1,6 +1,5 @@
 // assets/js/modal.js
 import { displayWorks } from "./gallery.js";
-
 export function initModal(editBtn, works, categories, onDeleteCallback, onAddCallback) {
     const modal = document.getElementById("modal");
     if (!modal) return;
@@ -12,6 +11,9 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
     const modalBack = modal.querySelector(".modal-back");
     const inputUpload = document.getElementById("image-upload");
     const imagePreview = document.getElementById("image-preview");
+    const uploadIcon = modal.querySelector(".upload-icon");
+    const uploadBtn = modal.querySelector(".btn-upload");
+    const uploadInfo = modal.querySelector(".upload-info");
     const modalGalleryContainer = modal.querySelector(".modal-gallery");
     
     const inputTitle = document.getElementById("photo-title");
@@ -23,6 +25,7 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
         displayWorks(works, modalGalleryContainer, true, onDeleteCallback);
     }
 
+    // Remplissage du select des catégories
     if (selectCategory && categories) {
         selectCategory.innerHTML = '<option value=""></option>';
         categories.forEach(category => {
@@ -33,6 +36,7 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
         });
     }
 
+    // Aperçu de l'image choisie
     if (inputUpload && imagePreview) {
         inputUpload.addEventListener("change", () => {
             const file = inputUpload.files[0];
@@ -41,6 +45,9 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
                 reader.onload = (e) => {
                     imagePreview.src = e.target.result;
                     imagePreview.style.display = "block";
+                    if (uploadIcon) uploadIcon.style.display = "none";
+                    if (uploadBtn) uploadBtn.style.display = "none";
+                    if (uploadInfo) uploadInfo.style.display = "none";
                 };
                 reader.readAsDataURL(file);
             }
@@ -48,31 +55,53 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
         });
     }
 
+    // Validation des champs du formulaire
     function checkFormValidation() {
-        if (inputUpload && inputTitle && selectCategory && btnSubmit) {
-            if (inputUpload.files.length > 0 && inputTitle.value.trim() !== "" && selectCategory.value !== "") {
-                btnSubmit.disabled = false;
-            } else {
-                btnSubmit.disabled = true;
-            }
+        const isValid = Boolean(
+            inputUpload &&
+            inputTitle &&
+            selectCategory &&
+            inputUpload.files.length > 0 &&
+            inputTitle.value.trim() !== "" &&
+            selectCategory.value !== ""
+        );
+
+        if (btnSubmit) {
+            btnSubmit.disabled = !isValid;
         }
+
+        return isValid;
     }
 
     if (inputTitle) inputTitle.addEventListener("input", checkFormValidation);
     if (selectCategory) selectCategory.addEventListener("change", checkFormValidation);
 
-    function closeModal() {
-        modal.style.display = "none";
+    // Réinitialisation du formulaire d'ajout
+    function resetAddForm() {
         if (formAddPhoto) formAddPhoto.reset();
         if (imagePreview) {
             imagePreview.src = "";
             imagePreview.style.display = "none";
         }
+        if (uploadIcon) uploadIcon.style.display = "";
+        if (uploadBtn) uploadBtn.style.display = "";
+        if (uploadInfo) uploadInfo.style.display = "";
         if (btnSubmit) btnSubmit.disabled = true;
+    }
+
+    // Retour à la vue avec les vignettes
+    function showGalleryView() {
         if (modalGalleryView && modalAddView) {
             modalGalleryView.style.display = "block";
             modalAddView.style.display = "none";
         }
+    }
+
+    // Fermeture de la modale
+    function closeModal() {
+        modal.style.display = "none";
+        resetAddForm();
+        showGalleryView();
     }
 
     if (!modal.dataset.listenerAttached) {
@@ -88,21 +117,18 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
                 }
             }
             else if (e.target.closest(".modal-back")) {
-                if (modalGalleryView && modalAddView) {
-                    modalAddView.style.display = "none";
-                    modalGalleryView.style.display = "block";
-                }
+                showGalleryView();
             }
         });
     }
 
-    // Gestione del submit senza clonazione per non perdere il file selezionato
+    // Soumission du formulaire d'ajout
     if (formAddPhoto && !formAddPhoto.dataset.listenerAttached) {
         formAddPhoto.dataset.listenerAttached = "true";
 
         formAddPhoto.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (!inputUpload.files[0] || inputTitle.value.trim() === "" || selectCategory.value === "") {
+            if (!checkFormValidation()) {
                 alert("Veuillez remplir tous les champs et sélectionner une image.");
                 return;
             }
@@ -114,7 +140,8 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
 
             if (onAddCallback) {
                 await onAddCallback(formData, token);
-                closeModal();
+                resetAddForm();
+                showGalleryView();
             }
         });
     }
@@ -123,8 +150,7 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
         editBtn.addEventListener("click", (e) => {
             e.preventDefault();
             modal.style.display = "flex";
-            if (modalGalleryView) modalGalleryView.style.display = "block";
-            if (modalAddView) modalAddView.style.display = "none";
+            showGalleryView();
         });
     }
 
@@ -141,8 +167,7 @@ export function initModal(editBtn, works, categories, onDeleteCallback, onAddCal
 
     if (modalBack && modalGalleryView && modalAddView) {
         modalBack.addEventListener("click", () => {
-            modalAddView.style.display = "none";
-            modalGalleryView.style.display = "block";
+            showGalleryView();
         });
     }
 }
